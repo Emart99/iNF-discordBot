@@ -1,11 +1,10 @@
 package com.github.ezeakel.infBot.Commands;
 
-import discord4j.core.event.domain.message.MessageCreateEvent;
+import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import reactor.core.publisher.Mono;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-
 public interface Command {
-    Mono<Void> execute(MessageCreateEvent event) throws IOException, URISyntaxException, InterruptedException;
+    ApplicationCommandRequest definition();
+    Mono<Void> execute(ChatInputInteractionEvent event);
 }

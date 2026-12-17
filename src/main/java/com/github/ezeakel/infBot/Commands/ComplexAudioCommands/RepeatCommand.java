@@ -1,44 +1,38 @@
 package com.github.ezeakel.infBot.Commands.ComplexAudioCommands;
 
-import com.github.ezeakel.infBot.Audio.AudioLoadResultHandlerImplementation;
-import com.github.ezeakel.infBot.Commands.Command;
-import com.github.ezeakel.infBot.Commands.ComplexAudioCommand;
+import com.github.ezeakel.infBot.Audio.MusicManager;
+import com.github.ezeakel.infBot.Commands.AudioCommand;
 import com.github.ezeakel.infBot.Utils.UrlManager;
-import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
-import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.entity.Message;
-import discord4j.core.object.emoji.Emoji;
-import discord4j.voice.AudioProvider;
-import reactor.core.publisher.Flux;
+import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.core.object.command.ApplicationCommandOption;
+import discord4j.discordjson.json.ApplicationCommandOptionData;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import reactor.core.publisher.Mono;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-
-public class RepeatCommand extends ComplexAudioCommand {
-    public RepeatCommand(AudioProvider provider, AudioPlayerManager playerManager, AudioLoadResultHandlerImplementation scheduler) {
-        super(provider, playerManager, scheduler);
+public class RepeatCommand extends AudioCommand {
+    public RepeatCommand(MusicManager musicManager) {
+        super(musicManager);
     }
     @Override
-    public Mono<Void> execute(MessageCreateEvent event) {
-        try {
-            final List<String> message = Arrays.asList(event.getMessage().getContent().split(" "));
-            final String urlOrSomethingToPlay = String.join(" ", message.subList(2, message.size()));
-            final Integer numberOfRepeat = Integer.valueOf(message.get(1));
-            if (numberOfRepeat < 1) {
-                throw new IllegalArgumentException();
-            }
-            final String identifier = UrlManager.verifyUrl(urlOrSomethingToPlay) ? urlOrSomethingToPlay.replace(" ", "") : "ytsearch:" + urlOrSomethingToPlay;
-            Mono<Void> loadItemsMono = Mono.fromRunnable(() -> scheduler.load(identifier, event, numberOfRepeat));
-            return super.execute(event).then(loadItemsMono);
-        }
-        catch (Exception e){
-            return Mono.justOrEmpty(event.getMessage())
-                    .flatMap(Message::getChannel)
-                    .flatMap(channel -> channel.createMessage("Algo salio mal: parametros invalidos")).then();
-        }
+    public ApplicationCommandRequest definition() {
+        return ApplicationCommandRequest.builder()
+                .name("repeat")
+                .description("Agrega un tema a la cola N veces.")
+                .addOption(ApplicationCommandOptionData.builder()
+                        .name("veces")
+                        .description("Cantidad de repeticiones")
+                        .type(ApplicationCommandOption.Type.INTEGER.getValue())
+                        .required(true)
+                        .minValue(1.0)
+                        .maxValue(50.0)
+                        .build())
+                .addOption(songOption())
+                .build();
+    }
+    @Override
+    public Mono<Void> execute(ChatInputInteractionEvent event) {
+        final String song = event.getOptionAsString("cancion").orElseThrow();
+        final int times = event.getOptionAsLong("veces").orElseThrow().intValue();
+        return joinAndThen(event, () -> music(event).load(UrlManager.verifyUrl(song) ? song : "ytsearch:" + song, event, times));
     }
 }

@@ -1,19 +1,23 @@
 package com.github.ezeakel.infBot.Commands.SimpleTextCommands;
 
 import com.github.ezeakel.infBot.Commands.Command;
-import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.entity.Message;
+import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import reactor.core.publisher.Mono;
 
 import java.util.Random;
 
 public class CoinflipCommand implements Command {
     @Override
-    public Mono<Void> execute(MessageCreateEvent event) {
+    public ApplicationCommandRequest definition() {
+        return ApplicationCommandRequest.builder()
+                .name("coinflip")
+                .description("Coinflip, devuelve cara o cruz.")
+                .build();
+    }
+    @Override
+    public Mono<Void> execute(ChatInputInteractionEvent event) {
         int randomBetweenOneAndCero = new Random().nextInt(2);
-        return Mono.justOrEmpty(event.getMessage())
-                .flatMap(Message::getChannel)
-                .flatMap(channel -> randomBetweenOneAndCero == 1 ? channel.createMessage("cruz") : channel.createMessage("cara"))
-                .then();
+        return event.reply(randomBetweenOneAndCero == 1 ? "cruz" : "cara");
     }
 }

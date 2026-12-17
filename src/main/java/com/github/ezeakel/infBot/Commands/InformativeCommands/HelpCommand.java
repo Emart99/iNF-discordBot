@@ -1,36 +1,30 @@
 package com.github.ezeakel.infBot.Commands.InformativeCommands;
 
 import com.github.ezeakel.infBot.Commands.Command;
-import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.entity.Message;
+import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
 import discord4j.core.spec.EmbedCreateSpec;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import reactor.core.publisher.Mono;
 
+import java.util.Collection;
+
 public class HelpCommand implements Command {
+    private final Collection<Command> commands;
+    public HelpCommand(Collection<Command> commands){
+        this.commands = commands;
+    }
     @Override
-    public Mono<Void> execute(MessageCreateEvent event) {
+    public ApplicationCommandRequest definition() {
+        return ApplicationCommandRequest.builder()
+                .name("help")
+                .description("Lista de comandos disponibles.")
+                .build();
+    }
+    @Override
+    public Mono<Void> execute(ChatInputInteractionEvent event) {
         EmbedCreateSpec.Builder builder = EmbedCreateSpec.builder();
         builder.title("Comandos disponibles");
-        builder.addField("*play","Reproduce tracks de youtube N veces, espera como input la cantidad de veces que lo quiere repetir y un link o el nombre de un video, si ya hay un track reproduciendo se agrega todo a la cola.",false);
-        builder.addField("*skip","Saltea al siguiente track de la cola.",false);
-        builder.addField("*seek","Adelanta el track que se esta reproduciendo actualmente a un momento especifico, espera como input horas minutos segundos, de la forma 00:00 o 00:00:00.",false);
-        builder.addField("*pause","Pausa el track que se esta reproduciendo.",false);
-        builder.addField("*resume","Reproduce un track previamente pausado.",false);
-        builder.addField("*repeat","Repite un track n veces, espera 2 valores el primero es un numero que representa la cantidad de repeticiones, y el segundo un link o nombre de video.",false);
-        builder.addField("*stop","Borra la cola y desconecta al bot del channel.",false);
-        builder.addField("*shuffle","Randomiza la cola.",false);
-        builder.addField("*ping","Retorna un estimado de ping en ms.",false);
-        builder.addField("*coinflip","Coinflip, devuelve cara o seca.",false);
-        builder.addField("*coinflipv2","Coinflip2, espera al menos 2 valores, ej: *cf2 a b.",false);
-        //builder.addField("*sanguchoto","Reproduce un mitico audio del gordo agucho, en paz descanse ✝️.",false);
-        //builder.addField("*aceitedecoco","Reproduce el gran audio aceite de coco by el Benha.",false);
-        //builder.addField("*hitbenha","Reproduce todos versus el Benha.",false);
-        builder.addField("*perown","perown.",false);
-        builder.addField("*baldu","Baldu la leyenda..",false);
-        builder.addField("*fuckthat","fuckthat.",false);
-        builder.addField("*meme","Random meme.",false);
-        return Mono.justOrEmpty(event.getMessage())
-                .flatMap(Message::getChannel)
-                .flatMap(messageChannel -> messageChannel.createMessage(builder.build())).then();
+        commands.forEach(command -> builder.addField("/" + command.definition().name(), command.definition().description().get(), false));
+        return event.reply().withEmbeds(builder.build());
     }
 }

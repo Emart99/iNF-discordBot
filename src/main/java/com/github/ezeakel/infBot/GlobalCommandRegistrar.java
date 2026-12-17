@@ -1,20 +1,18 @@
 package com.github.ezeakel.infBot;
 
-import com.github.ezeakel.infBot.Audio.AudioLoadResultHandlerImplementation;
-import com.github.ezeakel.infBot.Audio.LavaPlayerAudioProvider;
-import com.github.ezeakel.infBot.Audio.TrackScheduler;
+import com.github.ezeakel.infBot.Audio.MusicManager;
 import com.github.ezeakel.infBot.Commands.Command;
 import com.github.ezeakel.infBot.Commands.ComplexAudioCommands.*;
 import com.github.ezeakel.infBot.Commands.InformativeCommands.HelpCommand;
+import com.github.ezeakel.infBot.Commands.SimpleAudioCommands.AutoplayCommand;
 import com.github.ezeakel.infBot.Commands.SimpleAudioCommands.PauseCommand;
 import com.github.ezeakel.infBot.Commands.SimpleAudioCommands.ResumeCommand;
 import com.github.ezeakel.infBot.Commands.SimpleAudioCommands.StopCommand;
 import com.github.ezeakel.infBot.Commands.SimpleTextCommands.*;
 import com.github.ezeakel.infBot.Listeners.BotLeavingListener;
-import com.github.ezeakel.infBot.Listeners.CommandListener;
+import com.github.ezeakel.infBot.Listeners.InteractionListener;
 import com.github.ezeakel.infBot.ScheduledTasks.NosVamosLevanthunderScheduled;
 import com.github.ezeakel.infBot.Utils.MemeApiConsumer;
-import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.player.DefaultAudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.source.AudioSourceManagers;
@@ -25,18 +23,19 @@ import dev.lavalink.youtube.clients.Music;
 import dev.lavalink.youtube.clients.Tv;
 import dev.lavalink.youtube.clients.Web;
 import discord4j.core.GatewayDiscordClient;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import discord4j.rest.RestClient;
-import discord4j.voice.AudioProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Component
 public class GlobalCommandRegistrar implements ApplicationRunner {
-    private static final HashMap<String, Command> commands = new HashMap<>();
     private final RestClient client;
     private final GatewayDiscordClient discordClient;
     private final String youtubeRefreshToken;
@@ -61,35 +60,40 @@ public class GlobalCommandRegistrar implements ApplicationRunner {
         playerManager.registerSourceManager(youtube);
         // Allow playerManager to parse remote sources like YouTube links
         AudioSourceManagers.registerRemoteSources(playerManager, com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager.class);
-        // Create an AudioPlayer so Discord4J can receive audio data
-        final AudioPlayer player = playerManager.createPlayer();
-        // We will be creating LavaPlayerAudioProvider in the next step
-        AudioProvider provider = new LavaPlayerAudioProvider(player);
-        TrackScheduler scheduler = new TrackScheduler(player, discordClient);
-        player.addListener(scheduler);
-        final AudioLoadResultHandlerImplementation audioLoadResult = new AudioLoadResultHandlerImplementation(player,playerManager,scheduler);
+        final MusicManager musicManager = new MusicManager(playerManager, discordClient);
         MemeApiConsumer memeApiConsumer = new MemeApiConsumer();
 
-        commands.put("play", new PlayCommand(provider,playerManager,audioLoadResult));
-        commands.put("repeat", new RepeatCommand(provider,playerManager,audioLoadResult));
-        commands.put("skip", new SkipCommand(provider,playerManager,audioLoadResult));
-        commands.put("seek", new SeekCommand(provider,playerManager,audioLoadResult));
-        commands.put("shuffle", new ShuffleCommand(provider,playerManager,audioLoadResult));
-        commands.put("stop", new StopCommand(player,discordClient,audioLoadResult));
-        commands.put("pause", new PauseCommand(player));
-        commands.put("resume", new ResumeCommand(player));
-        commands.put("help", new HelpCommand());
-        commands.put("ping", new PingCommand());
-        commands.put("perown", new PeroWnCommand());
-        commands.put("godno", new GodNoCommand());
-        commands.put("baldu", new BalduCommand());
-        commands.put("fuckthat", new FuckThatCommand());
-        commands.put("coinflip", new CoinflipCommand());
-        commands.put("meme", new MemeCommand(memeApiConsumer));
-        commands.put("coinflipv2", new CoinflipV2Command());
+        final Map<String, Command> commands = new LinkedHashMap<>();
+        for (Command command : List.<Command>of(
+                new PlayCommand(musicManager),
+                new RepeatCommand(musicManager),
+                new SkipCommand(musicManager),
+                new SeekCommand(musicManager),
+                new ShuffleCommand(musicManager),
+                new PauseCommand(musicManager),
+                new ResumeCommand(musicManager),
+                new StopCommand(musicManager),
+                new AutoplayCommand(musicManager),
+                new PingCommand(),
+                new CoinflipCommand(),
+                new CoinflipV2Command(),
+                new MemeCommand(memeApiConsumer),
+                new PeroWnCommand(),
+                new BalduCommand(),
+                new FuckThatCommand(),
+                new GodNoCommand())) {
+            commands.put(command.definition().name(), command);
+        }
+        commands.put("help", new HelpCommand(commands.values()));
 
-        new CommandListener(commands,discordClient).handle();
-        new BotLeavingListener(discordClient,player,audioLoadResult).handle();
+        client.getApplicationService()
+                .bulkOverwriteGlobalApplicationCommand(client.getApplicationId().block(), commands.values().stream()
+                        .<ApplicationCommandRequest>map(command -> ApplicationCommandRequest.builder().from(command.definition()).dmPermission(false).build())
+                        .toList())
+                .blockLast();
+
+        new InteractionListener(commands, musicManager, discordClient).handle();
+        new BotLeavingListener(discordClient, musicManager).handle();
         //new NosVamosLevanthunderScheduled().execute(discordClient);
         discordClient.onDisconnect().block();
 

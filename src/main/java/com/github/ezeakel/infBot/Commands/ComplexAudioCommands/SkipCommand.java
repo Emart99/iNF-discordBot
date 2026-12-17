@@ -1,32 +1,30 @@
 package com.github.ezeakel.infBot.Commands.ComplexAudioCommands;
 
-import com.github.ezeakel.infBot.Audio.AudioLoadResultHandlerImplementation;
-import com.github.ezeakel.infBot.Commands.ComplexAudioCommand;
-import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
-import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.emoji.Emoji;
-import discord4j.voice.AudioProvider;
+import com.github.ezeakel.infBot.Audio.GuildMusic;
+import com.github.ezeakel.infBot.Audio.MusicManager;
+import com.github.ezeakel.infBot.Commands.AudioCommand;
+import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
+import discord4j.discordjson.json.ApplicationCommandRequest;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
-import java.util.Objects;
-
-public class SkipCommand extends ComplexAudioCommand {
-    public SkipCommand(AudioProvider provider, AudioPlayerManager playerManager, AudioLoadResultHandlerImplementation scheduler) {
-        super(provider, playerManager, scheduler);
+public class SkipCommand extends AudioCommand {
+    public SkipCommand(MusicManager musicManager) {
+        super(musicManager);
     }
-
     @Override
-        public Mono<Void> execute (MessageCreateEvent event){
-            return Mono.just(event.getGuild())
-                    .publishOn(Schedulers.boundedElastic())
-                    .filter(guild -> isBotInVoiceChannel(Objects.requireNonNull(guild.block())))
-                    .filter(guild -> scheduler.isPlaying())
-                    .flatMap(guild -> {
-                        scheduler.nextTrack();
-                        return event.getMessage().addReaction(Emoji.unicode("\u2705"));
-                    })
-                    .then();
-
+    public ApplicationCommandRequest definition() {
+        return ApplicationCommandRequest.builder()
+                .name("skip")
+                .description("Saltea al siguiente tema de la cola.")
+                .build();
+    }
+    @Override
+    public Mono<Void> execute(ChatInputInteractionEvent event) {
+        final GuildMusic music = music(event);
+        if (!music.isPlaying()) {
+            return event.reply("No hay nada sonando").withEphemeral(true);
+        }
+        music.skip();
+        return event.reply("⏭️ Salteado");
     }
 }
