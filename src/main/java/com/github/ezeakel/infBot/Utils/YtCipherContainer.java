@@ -2,6 +2,7 @@ package com.github.ezeakel.infBot.Utils;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import static java.lang.ProcessBuilder.Redirect.DISCARD;
 
 @Component
+@Profile("!docker")
 public class YtCipherContainer {
     private static final String CONTAINER_NAME = "yt-cipher";
 
