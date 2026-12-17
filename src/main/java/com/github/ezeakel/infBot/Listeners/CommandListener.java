@@ -32,7 +32,11 @@ public class CommandListener {
                                         return Flux.error(new RuntimeException(e));
                                     }
                                 })
-                                .next()))
+                                .next())
+                        .onErrorResume(e -> {
+                            System.out.println("Error ejecutando " + event.getMessage().getContent() + ": " + e);
+                            return Mono.empty();
+                        }))
                 .subscribe();
 
     }

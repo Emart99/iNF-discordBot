@@ -3,7 +3,7 @@ package com.github.ezeakel.infBot.Commands;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
 import discord4j.core.event.domain.message.MessageCreateEvent;
 import discord4j.core.object.entity.Message;
-import discord4j.core.object.reaction.ReactionEmoji;
+import discord4j.core.object.emoji.Emoji;
 import reactor.core.publisher.Mono;
 
 public class SimpleAudioCommand implements Command{
@@ -14,7 +14,7 @@ public class SimpleAudioCommand implements Command{
     @Override
     public Mono<Void> execute(MessageCreateEvent event) {
         return Mono.justOrEmpty(event.getMessage())
-                .flatMap(message -> message.addReaction(ReactionEmoji.unicode("\u2705")))
+                .flatMap(message -> message.addReaction(Emoji.unicode("\u2705")))
                 .then();
     }
 

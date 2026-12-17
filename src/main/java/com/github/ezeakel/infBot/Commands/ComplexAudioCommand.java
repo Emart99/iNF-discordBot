@@ -26,7 +26,7 @@ public abstract class ComplexAudioCommand implements Command{
                 .flatMap(VoiceState::getChannel)
                 // join returns a VoiceConnection which would be required if we were
                 // adding disconnection features, but for now we are just ignoring it.
-                .flatMap(channel -> channel.join(spec -> spec.setProvider(provider))).then();
+                .flatMap(channel -> channel.join().withProvider(provider)).then();
     }
     public Boolean isBotInVoiceChannel(Guild guild){
         return Boolean.TRUE.equals(guild.getVoiceStates()

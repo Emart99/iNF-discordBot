@@ -1,4 +1,5 @@
-.DS_store
-target
-build
-gradle
+.DS_Store
+.gradle/
+build/
+.idea/
+.env

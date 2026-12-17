@@ -10,7 +10,4 @@ public class UrlManager {
         Matcher matcher = pattern.matcher(string);
         return matcher.find();
     }
-    public static String constructYoutubeUri(String youtubeId){
-        return "https://www.youtube.com/watch?v="+youtubeId;
-    }
 }

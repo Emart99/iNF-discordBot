@@ -8,7 +8,7 @@ import com.sedmelluq.discord.lavaplayer.tools.FriendlyException;
 import discord4j.core.event.domain.message.MessageCreateEvent;
 import discord4j.core.object.entity.Guild;
 import discord4j.core.object.entity.Message;
-import discord4j.core.object.reaction.ReactionEmoji;
+import discord4j.core.object.emoji.Emoji;
 import discord4j.voice.AudioProvider;
 import reactor.core.publisher.Mono;
 
@@ -40,7 +40,7 @@ public class SeekCommand extends ComplexAudioCommand {
                         Guild guild = event.getGuild().block();
                         if(isBotInVoiceChannel(guild) && scheduler.isPlaying() && patternWithHours.matcher(time).matches()){
                             scheduler.seek(TimeParser.fronStringToLong(time));
-                            return event.getMessage().addReaction(ReactionEmoji.unicode("\u2705"));
+                            return event.getMessage().addReaction(Emoji.unicode("\u2705"));
                         } else {
                             return Mono.empty();
                         }

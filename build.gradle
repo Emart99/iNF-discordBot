@@ -1,43 +1,27 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '2.5.2'
-
+    id 'org.springframework.boot' version '4.2.0'
 }
 
-group 'org.example'
-version '1.0-SNAPSHOT'
+group = 'org.example'
+version = '1.0-SNAPSHOT'
 
-jar {
-    manifest {
-        attributes(
-                'Main-Class': 'com.github.ezeakel.infBot.DiscordBot'
-        )
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
 }
+
 repositories {
     mavenCentral()
-    maven {
-        url 'https://m2.dv8tion.net/releases'
-    }
-
+    maven { url = 'https://maven.lavalink.dev/releases' }
 }
 
 dependencies {
-    implementation 'com.google.api-client:google-api-client-jackson2:1.20.0'
-    implementation 'com.google.api-client:google-api-client:2.0.0'
-    implementation 'com.google.apis:google-api-services-youtube:v3-rev20220719-2.0.0'
-    implementation 'com.googlecode.json-simple:json-simple:1.1.1'
-    implementation 'com.google.code.gson:gson:2.10.1'
-    implementation 'com.theokanning.openai-gpt3-java:service:0.12.0'
-    implementation 'com.sedmelluq:lavaplayer:1.3.77'
-    implementation 'org.springframework.boot:spring-boot-starter-web:2.5.4'
-    implementation 'ch.qos.logback:logback-classic:1.2.3'
-    implementation 'io.netty:netty-resolver-dns-native-macos:4.1.90.Final:osx-aarch_64'
-    implementation 'com.discord4j:discord4j-core:3.2.4'
-    //testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-    //testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-}
-
-test {
-    useJUnitPlatform()
+    implementation 'org.springframework.boot:spring-boot-starter:4.2.0'
+    implementation 'com.discord4j:discord4j-core:3.3.4'
+    implementation 'dev.arbjerg:lavaplayer:2.2.7'
+    implementation 'dev.lavalink.youtube:common:1.18.2'
+    implementation 'com.google.code.gson:gson:2.15.0'
+    runtimeOnly 'io.netty:netty-resolver-dns-native-macos:4.2.19.Final:osx-aarch_64'
+    runtimeOnly 'moe.kyokobot.libdave:natives-darwin:0.2.0'
+    runtimeOnly 'moe.kyokobot.libdave:natives-linux-x86-64:0.2.0'
 }

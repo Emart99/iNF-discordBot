@@ -4,7 +4,7 @@ import com.github.ezeakel.infBot.Audio.AudioLoadResultHandlerImplementation;
 import com.github.ezeakel.infBot.Commands.ComplexAudioCommand;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
 import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.reaction.ReactionEmoji;
+import discord4j.core.object.emoji.Emoji;
 import discord4j.voice.AudioProvider;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -24,7 +24,7 @@ public class SkipCommand extends ComplexAudioCommand {
                     .filter(guild -> scheduler.isPlaying())
                     .flatMap(guild -> {
                         scheduler.nextTrack();
-                        return event.getMessage().addReaction(ReactionEmoji.unicode("\u2705"));
+                        return event.getMessage().addReaction(Emoji.unicode("\u2705"));
                     })
                     .then();
 

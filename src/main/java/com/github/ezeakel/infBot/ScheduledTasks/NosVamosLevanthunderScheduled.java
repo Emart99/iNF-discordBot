@@ -4,7 +4,7 @@ import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.object.entity.channel.MessageChannel;
 import discord4j.core.object.entity.channel.TextChannel;
-import discord4j.core.object.reaction.ReactionEmoji;
+import discord4j.core.object.emoji.Emoji;
 
 import java.time.Duration;
 import java.time.ZoneId;
@@ -21,7 +21,7 @@ public class NosVamosLevanthunderScheduled {
     public void execute(GatewayDiscordClient client){
         MessageChannel textChannel = client.getChannelById(Snowflake.of(442868635711832068L)).cast(TextChannel.class).block();
         Long twitIconId = 689959593698394198L;
-        ReactionEmoji twitIconReaction = ReactionEmoji.of(twitIconId,"twitchicono",false);
+        Emoji twitIconReaction = Emoji.of(twitIconId,"twitchicono",false);
 
         ZonedDateTime buenosAiresTime =  ZonedDateTime.now(ZoneId.of("America/Buenos_Aires"));
         ZonedDateTime nextRun = buenosAiresTime.withHour(8).withMinute(0).withSecond(0);

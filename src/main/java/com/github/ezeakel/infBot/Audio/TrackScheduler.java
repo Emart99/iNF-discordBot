@@ -28,10 +28,9 @@ public final class TrackScheduler extends AudioEventAdapter {
 
     private final AudioPlayer player;
     private final BlockingQueue<AudioTrack> queue;
-    private MessageChannel messageChannel;
-    private Boolean isActive = true;
+    private volatile MessageChannel messageChannel;
     private GatewayDiscordClient client;
-    private MessageCreateEvent event;
+    private volatile MessageCreateEvent event;
 
     public TrackScheduler(AudioPlayer player, GatewayDiscordClient client) {
         this.player = player;
@@ -53,9 +52,6 @@ public final class TrackScheduler extends AudioEventAdapter {
         player.startTrack(queue.poll(),false);
 
     }
-    public boolean hasNext(){
-        return queue.size() > 0;
-    }
     public void shuffleQueue(){
         var queueToArrayList =  new ArrayList<AudioTrack>();
         queue.drainTo(queueToArrayList);
@@ -67,13 +63,12 @@ public final class TrackScheduler extends AudioEventAdapter {
         if (endReason.mayStartNext){
             nextTrack();
         }
-        if(!hasNext()){
-            isActive = false;
+        if(player.getPlayingTrack() == null){
             Timer timer = new Timer();
             timer.schedule(new TimerTask() {
                 @Override
                 public void run(){
-                    if(!isActive){
+                    if(player.getPlayingTrack() == null){
                         Mono.justOrEmpty(event.getMember())
                                 .flatMap(Member::getVoiceState)
                                 .flatMap(voiceState -> client.getVoiceConnectionRegistry().getVoiceConnection(voiceState.getGuildId())
@@ -87,7 +82,6 @@ public final class TrackScheduler extends AudioEventAdapter {
     }
     @Override
     public void onTrackStart(AudioPlayer player, AudioTrack track){
-        isActive = true;
         EmbedCreateSpec.Builder builder = EmbedCreateSpec.builder();
         builder.author(track.getInfo().author,null,null);
         builder.thumbnail("https://cdn.discordapp.com/emojis/689959593698394198.webp?size=96&quality=lossless");

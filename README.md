@@ -7,13 +7,10 @@
 - #### Reproducir musica de youtube Tanto con el link, como con el nombre del video (lo busca), ademas tiene comandos como play, stop, pause, resume, seek, shuffle, skip.
 - #### Comandos de texto random.
 - #### Comandos de texto con scheduling.  (ej comando que se ejecuta a x hora todos los dias)
-- #### Comandos que usan ChatGpt.
 - #### etc.
 
 ### Dependencias
 - #### Springboot
 - #### Discord4j
-- #### Logback-classic
 - #### Lavaplayer
-- #### YoutubeApi
-- #### OpenAiApi
+- #### youtube-source (lavalink)
