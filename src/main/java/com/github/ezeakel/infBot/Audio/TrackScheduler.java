@@ -6,6 +6,7 @@ import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.player.FunctionalResultHandler;
 import com.sedmelluq.discord.lavaplayer.player.event.AudioEventAdapter;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
+import com.sedmelluq.discord.lavaplayer.tools.FriendlyException;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrackEndReason;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
@@ -106,6 +107,12 @@ public final class TrackScheduler extends AudioEventAdapter {
     }
     @Override
     public void onTrackEnd(AudioPlayer player, AudioTrack track, AudioTrackEndReason endReason) {
+        if (endReason == AudioTrackEndReason.LOAD_FAILED && track.getUserData() == null) {
+            final AudioTrack retry = track.makeClone();
+            retry.setUserData(Boolean.TRUE);
+            player.startTrack(retry, false);
+            return;
+        }
         if (endReason.mayStartNext){
             if (queue.isEmpty() && autoplay) {
                 autoplayFrom(track);
@@ -130,6 +137,16 @@ public final class TrackScheduler extends AudioEventAdapter {
         if (pending != null) {
             pending.dispose();
         }
+    }
+    @Override
+    public void onTrackException(AudioPlayer player, AudioTrack track, FriendlyException exception) {
+        if (track.getUserData() == null || channelId == null) {
+            return;
+        }
+        client.getChannelById(channelId)
+                .ofType(MessageChannel.class)
+                .flatMap(channel -> channel.createMessage("No pude reproducir " + track.getInfo().title + ": " + exception.getMessage()))
+                .subscribe();
     }
     @Override
     public void onTrackStart(AudioPlayer player, AudioTrack track){

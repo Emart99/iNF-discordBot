@@ -16,6 +16,7 @@ import com.github.ezeakel.infBot.Utils.MemeApiConsumer;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.player.DefaultAudioPlayerManager;
 import com.sedmelluq.discord.lavaplayer.source.AudioSourceManagers;
+import com.sedmelluq.discord.lavaplayer.tools.io.HttpClientTools;
 import com.sedmelluq.discord.lavaplayer.track.playback.NonAllocatingAudioFrameBuffer;
 import dev.lavalink.youtube.YoutubeAudioSourceManager;
 import dev.lavalink.youtube.YoutubeSourceOptions;
@@ -25,30 +26,25 @@ import dev.lavalink.youtube.clients.Web;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.discordjson.json.ApplicationCommandRequest;
 import discord4j.rest.RestClient;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@Component
-public class GlobalCommandRegistrar implements ApplicationRunner {
+public class GlobalCommandRegistrar {
     private final RestClient client;
     private final GatewayDiscordClient discordClient;
     private final String youtubeRefreshToken;
     private final String youtubeCipherUrl;
-    public GlobalCommandRegistrar(RestClient client, GatewayDiscordClient discordClient, @Value("${YOUTUBE_REFRESH_TOKEN:}") String youtubeRefreshToken, @Value("${YOUTUBE_CIPHER_URL:}") String youtubeCipherUrl) {
+    public GlobalCommandRegistrar(RestClient client, GatewayDiscordClient discordClient, String youtubeRefreshToken, String youtubeCipherUrl) {
         this.client = client;
         this.discordClient = discordClient;
         this.youtubeRefreshToken = youtubeRefreshToken;
         this.youtubeCipherUrl = youtubeCipherUrl;
     }
 
-    @Override
-    public void run(ApplicationArguments args) throws Exception {
+    public void run() {
+        HttpClientTools.setDefaultRequestTimeout(10000, 10000, 20000);
         final AudioPlayerManager playerManager = new DefaultAudioPlayerManager();
         // This is an optimization strategy that Discord4J can utilize.
         // It is not important to understand

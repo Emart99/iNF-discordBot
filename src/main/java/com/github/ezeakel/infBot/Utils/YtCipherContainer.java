@@ -1,20 +1,12 @@
 package com.github.ezeakel.infBot.Utils;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 
 import static java.lang.ProcessBuilder.Redirect.DISCARD;
 
-@Component
-@Profile("!docker")
 public class YtCipherContainer {
     private static final String CONTAINER_NAME = "yt-cipher";
 
-    @PostConstruct
     public void start() throws InterruptedException {
         if (!isDockerRunning() && run("open", "-a", "Docker")) {
             System.out.println("Esperando a que levante Docker...");
@@ -30,7 +22,6 @@ public class YtCipherContainer {
         }
     }
 
-    @PreDestroy
     public void stop() {
         run("docker", "stop", "-t", "1", CONTAINER_NAME);
     }
