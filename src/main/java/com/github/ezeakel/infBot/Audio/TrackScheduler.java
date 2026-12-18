@@ -16,14 +16,15 @@ import discord4j.core.object.entity.channel.MessageChannel;
 import discord4j.core.spec.EmbedCreateSpec;
 import discord4j.core.spec.MessageCreateSpec;
 import discord4j.voice.VoiceConnection;
+import reactor.core.Disposable;
+import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -35,6 +36,7 @@ public final class TrackScheduler extends AudioEventAdapter {
     public static final String SHUFFLE_BUTTON = "music:shuffle";
     public static final String STOP_BUTTON = "music:stop";
     private static final int AUTOPLAY_HISTORY = 25;
+    private static final Duration IDLE_DISCONNECT = Duration.ofMinutes(5);
 
     private final AudioPlayer player;
     private final AudioPlayerManager playerManager;
@@ -44,6 +46,7 @@ public final class TrackScheduler extends AudioEventAdapter {
     private final Snowflake guildId;
     private volatile Snowflake channelId;
     private volatile boolean autoplay = false;
+    private volatile Disposable idleDisconnect;
 
     public TrackScheduler(AudioPlayer player, AudioPlayerManager playerManager, GatewayDiscordClient client, Snowflake guildId) {
         this.player = player;
@@ -111,21 +114,26 @@ public final class TrackScheduler extends AudioEventAdapter {
             }
         }
         if(player.getPlayingTrack() == null){
-            Timer timer = new Timer();
-            timer.schedule(new TimerTask() {
-                @Override
-                public void run(){
-                    if(player.getPlayingTrack() == null){
-                        client.getVoiceConnectionRegistry().getVoiceConnection(guildId)
-                                .flatMap(VoiceConnection::disconnect).subscribe();
-                    }
-                    timer.cancel();
-                }
-            }, 300000, 300000);
+            scheduleIdleDisconnect();
+        }
+    }
+    private void scheduleIdleDisconnect(){
+        cancelIdleDisconnect();
+        idleDisconnect = Mono.delay(IDLE_DISCONNECT)
+                .filter(ignore -> player.getPlayingTrack() == null)
+                .flatMap(ignore -> client.getVoiceConnectionRegistry().getVoiceConnection(guildId))
+                .flatMap(VoiceConnection::disconnect)
+                .subscribe();
+    }
+    private void cancelIdleDisconnect(){
+        final Disposable pending = idleDisconnect;
+        if (pending != null) {
+            pending.dispose();
         }
     }
     @Override
     public void onTrackStart(AudioPlayer player, AudioTrack track){
+        cancelIdleDisconnect();
         recentlyPlayed.addLast(track.getIdentifier());
         if (recentlyPlayed.size() > AUTOPLAY_HISTORY) {
             recentlyPlayed.pollFirst();

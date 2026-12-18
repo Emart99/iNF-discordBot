@@ -9,7 +9,10 @@ import discord4j.core.object.entity.Member;
 import discord4j.discordjson.json.ApplicationCommandOptionData;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+
 public abstract class AudioCommand implements Command {
+    private static final Duration JOIN_TIMEOUT = Duration.ofSeconds(30);
     public final MusicManager musicManager;
     public AudioCommand(MusicManager musicManager){
         this.musicManager = musicManager;
@@ -23,12 +26,13 @@ public abstract class AudioCommand implements Command {
         return event.deferReply().then(Mono.justOrEmpty(event.getInteraction().getMember())
                 .flatMap(Member::getVoiceState)
                 .flatMap(VoiceState::getChannel)
-                .flatMap(channel -> channel.join().withProvider(music(event).getProvider()))
+                .flatMap(channel -> channel.join().withProvider(music(event).getProvider()).withTimeout(JOIN_TIMEOUT))
                 .map(connection -> {
                     action.run();
                     return true;
                 })
                 .switchIfEmpty(event.editReply("Tenes que estar en un canal de voz").thenReturn(false))
+                .onErrorResume(e -> event.editReply("No me pude conectar al canal de voz, proba de nuevo").thenReturn(false))
                 .then());
     }
 
