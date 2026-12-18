@@ -8,6 +8,7 @@ services:
       YOUTUBE_CIPHER_URL: http://yt-cipher:8001
       JAVA_TOOL_OPTIONS: -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k
     mem_limit: 512m
+    memswap_limit: 512m
     depends_on:
       - yt-cipher
 
@@ -15,3 +16,4 @@ services:
     image: ghcr.io/kikkia/yt-cipher:master
     restart: unless-stopped
     mem_limit: 256m
+    memswap_limit: 256m
