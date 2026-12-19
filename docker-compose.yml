@@ -1,6 +1,7 @@
 services:
   bot:
     build: .
+    image: ghcr.io/emart99/inf-discordbot:latest
     restart: unless-stopped
     env_file: .env
     environment:
