@@ -21,8 +21,10 @@ import com.sedmelluq.discord.lavaplayer.tools.io.HttpClientTools;
 import com.sedmelluq.discord.lavaplayer.track.playback.NonAllocatingAudioFrameBuffer;
 import dev.lavalink.youtube.YoutubeAudioSourceManager;
 import dev.lavalink.youtube.YoutubeSourceOptions;
+import dev.lavalink.youtube.clients.MWeb;
 import dev.lavalink.youtube.clients.Music;
 import dev.lavalink.youtube.clients.Tv;
+import dev.lavalink.youtube.clients.TvHtml5Simply;
 import dev.lavalink.youtube.clients.Web;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.discordjson.json.ApplicationCommandRequest;
@@ -52,7 +54,7 @@ public class GlobalCommandRegistrar {
         playerManager.getConfiguration().setFrameBufferFactory(NonAllocatingAudioFrameBuffer::new);
         final YoutubeSourceOptions youtubeOptions = new YoutubeSourceOptions()
                 .setRemoteCipher(youtubeCipherUrl.isBlank() ? null : youtubeCipherUrl, null, null);
-        final YoutubeAudioSourceManager youtube = new YoutubeAudioSourceManager(youtubeOptions, new Music(), new Tv(), new Web());
+        final YoutubeAudioSourceManager youtube = new YoutubeAudioSourceManager(youtubeOptions, new Music(), new Tv(), new Web(), new MWeb(), new TvHtml5Simply());
         youtube.useOauth2(youtubeRefreshToken.isBlank() ? null : youtubeRefreshToken, false);
         playerManager.registerSourceManager(youtube);
         playerManager.registerSourceManager(new XAudioSourceManager());
