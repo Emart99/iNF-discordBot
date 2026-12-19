@@ -1,6 +1,7 @@
 package com.github.ezeakel.infBot;
 
 import com.github.ezeakel.infBot.Audio.MusicManager;
+import com.github.ezeakel.infBot.Audio.XAudioSourceManager;
 import com.github.ezeakel.infBot.Commands.Command;
 import com.github.ezeakel.infBot.Commands.ComplexAudioCommands.*;
 import com.github.ezeakel.infBot.Commands.InformativeCommands.HelpCommand;
@@ -54,6 +55,7 @@ public class GlobalCommandRegistrar {
         final YoutubeAudioSourceManager youtube = new YoutubeAudioSourceManager(youtubeOptions, new Music(), new Tv(), new Web());
         youtube.useOauth2(youtubeRefreshToken.isBlank() ? null : youtubeRefreshToken, false);
         playerManager.registerSourceManager(youtube);
+        playerManager.registerSourceManager(new XAudioSourceManager());
         // Allow playerManager to parse remote sources like YouTube links
         AudioSourceManagers.registerRemoteSources(playerManager, com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager.class);
         final MusicManager musicManager = new MusicManager(playerManager, discordClient);
