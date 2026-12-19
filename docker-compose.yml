@@ -4,6 +4,8 @@ services:
     image: ghcr.io/emart99/inf-discordbot:latest
     restart: unless-stopped
     env_file: .env
+    volumes:
+      - ./secrets:/app/secrets
     environment:
       SPRING_PROFILES_ACTIVE: docker
       YOUTUBE_CIPHER_URL: http://yt-cipher:8001

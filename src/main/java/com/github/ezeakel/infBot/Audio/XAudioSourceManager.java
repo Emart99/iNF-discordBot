@@ -13,6 +13,9 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -21,6 +24,7 @@ import static com.sedmelluq.discord.lavaplayer.tools.FriendlyException.Severity.
 
 public class XAudioSourceManager implements AudioSourceManager {
     private static final Pattern TWEET = Pattern.compile("^https?://(www\\.|mobile\\.)?(x|twitter)\\.com/[^/]+/status/\\d+.*");
+    private static final Path COOKIES = Path.of("secrets", "x-cookies.txt");
     private final HttpAudioSourceManager http = new HttpAudioSourceManager();
 
     public static boolean isTweet(String url) {
@@ -45,7 +49,12 @@ public class XAudioSourceManager implements AudioSourceManager {
     private static List<String> resolve(String url) {
         final Process process;
         try {
-            process = new ProcessBuilder("yt-dlp", "--no-warnings", "--no-playlist", "-f", "b[ext=mp4]", "--print", "title", "--print", "urls", url)
+            final List<String> command = new ArrayList<>(List.of("yt-dlp", "--no-warnings", "--no-playlist", "-f", "b[ext=mp4]", "--print", "title", "--print", "urls"));
+            if (Files.isRegularFile(COOKIES)) {
+                command.addAll(List.of("--cookies", COOKIES.toString()));
+            }
+            command.add(url);
+            process = new ProcessBuilder(command)
                     .redirectErrorStream(true)
                     .start();
         } catch (IOException e) {
